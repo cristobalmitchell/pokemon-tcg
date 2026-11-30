@@ -33,9 +33,13 @@ It links to **[The Complete Pokédex Dataset](https://www.kaggle.com/datasets/cr
 ## Quick start
 
 ```python
+from pathlib import Path
 import pandas as pd
-cards = pd.read_csv('/kaggle/input/pokemon-tcg/cards.csv', low_memory=False)
-attacks = pd.read_csv('/kaggle/input/pokemon-tcg/card_attacks.csv')
+
+# Find the dataset's folder under /kaggle/input (it is named after the dataset's URL)
+DATA = next(Path('/kaggle/input').rglob('id_crosswalk.csv')).parent
+cards = pd.read_csv(DATA / 'cards.csv', low_memory=False)
+attacks = pd.read_csv(DATA / 'card_attacks.csv')
 tcg = cards[(cards.region == 'international') & (cards.game == 'tcg')]
 
 # Damage per Energy across eras: how much has power crept?
@@ -47,7 +51,7 @@ a = a[a.converted_energy_cost > 0]
 What did the most valuable cards sell for?
 
 ```python
-prices = pd.read_csv('/kaggle/input/pokemon-tcg/price_history.csv')
+prices = pd.read_csv(DATA / 'price_history.csv')
 nm = prices[(prices.condition == 'nearmint') & (prices.month == '2024-08')]
 nm.merge(cards[['card_id', 'name', 'set_name', 'rarity']], on='card_id').nlargest(10, 'avg_price_usd')
 ```
@@ -55,8 +59,8 @@ nm.merge(cards[['card_id', 'name', 'set_name', 'rarity']], on='card_id').nlarges
 Join it to the Pokédex dataset to compare a Pokémon's card HP with its game stats:
 
 ```python
-pokedex = pd.read_csv('/kaggle/input/pokedex/pokemon_utf8.csv')
-links = pd.read_csv('/kaggle/input/pokemon-tcg/card_pokemon.csv')
+pokedex = pd.read_csv(next(Path('/kaggle/input').rglob('pokemon_utf8.csv')))  # add the Pokédex dataset as an input
+links = pd.read_csv(DATA / 'card_pokemon.csv')
 hp = links.merge(tcg[['card_id', 'hp']], on='card_id').merge(pokedex, on='national_number')
 ```
 
